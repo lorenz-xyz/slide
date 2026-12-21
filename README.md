@@ -87,3 +87,22 @@ and a Go AST check that rejects comments in `.go` files, since golangci-lint
 does not include a rule for banning all comments. `depguard` enforces that
 `server` cannot import `render`, `render` cannot import `server`, and `shared`
 cannot import either package. Both `server` and `render` can depend on `shared`.
+
+## Tests
+
+Run the Go unit and HTTP handler tests with:
+
+```sh
+make test
+```
+
+Run the browser UI tests with:
+
+```sh
+make ui-test
+```
+
+The UI tests use Node.js's built-in test runner and launch the game server plus
+headless Google Chrome or Chromium. Set `CHROME_BIN` to the browser executable
+path if it is not available as `google-chrome`, `chromium`, or `chromium-browser`
+on `PATH`.
