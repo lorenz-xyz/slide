@@ -1,9 +1,9 @@
 # Go game foundation
 
-A small, dependency-free starting point for a networked game. The `shared`
-package is the shared library for world state and rules; `render` converts
-that state to SVG; `server` exposes state and actions over HTTP and serves a
-minimal browser client.
+A small, dependency-free starting point for a networked top-down driving game.
+The `shared` package owns world state and car physics; `render` converts a
+world snapshot to SVG; `server` exposes state and controls over HTTP and serves
+a minimal browser client.
 
 ## Run
 
@@ -11,15 +11,45 @@ minimal browser client.
 go run ./cmd/game-server
 ```
 
-Open <http://localhost:8080>. Use arrow keys or WASD to move. Set `GAME_ADDR`
-to change the listen address.
+Open <http://localhost:8080>. Hold W or Up to accelerate, S or Down or Space
+to brake, A or Left and D or Right to steer, Q to downshift, and E to
+upshift. The car starts in first gear. Shift down through neutral into reverse
+before using the throttle to drive backward. Set `GAME_ADDR` to change the
+listen address.
 
 ## HTTP API
 
 - `GET /api/world` returns the current world as JSON.
-- `POST /api/move?dx=1&dy=0` applies one cardinal step. The response is the
-  updated world; invalid moves return `400`, and moves beyond the board return
-  `409`.
+- `POST /api/control` accepts `{"throttle":1,"steering":0,"brake":false}`.
+  Throttle ranges from `0` to `1`, steering from `-1` to `1`, and brake is a
+  boolean. The control remains active until another control update arrives.
+- `POST /api/shift?direction=down` shifts down one gear; use `direction=up` to
+  shift up. The gears run from reverse (`-1`), through neutral (`0`), to fifth
+  (`5`). Shifting stops at either end of that range.
+
+The server advances the shared car simulation at 60 ticks per second with a
+vehicle mass of 1,170 kg. It subtracts rolling resistance from tire force using
+a passenger-tire coefficient of 0.01, about 115 N on level ground. The net
+longitudinal force divided by mass determines acceleration. The
+SR20DET (JDM) gearbox uses ratios 3.321, 1.902, 1.308, 1.000, and 0.759 for
+first through fifth, 3.382 for reverse, and a 4.083 final drive. The ratios
+affect engine RPM and rear-wheel torque. The stock 205/60R15 tire is modeled
+with a nominal 627 mm diameter and 1.970 m circumference for wheel speed and
+gear-limited vehicle speed. Starting from rest in a
+high gear stalls the engine at about 1,000 RPM; the rev limit is 8,000 RPM and
+the limiter cuts torque in short bursts so the RPM bounces at redline.
+Shift down to first or neutral and apply throttle to restart. The dashboard
+shows gear, RPM, and speed. The developer menu shows rear-wheel torque,
+gearbox output speed, and differential output speed.
+The developer menu also includes a dyno sheet editor with vertical torque
+sliders and explicit map points at each 1,000 RPM step from 0 to 8,000 RPM,
+plus editable RPM and torque points. Its live graph plots torque and horsepower; each point shows RPM,
+torque, and horsepower below its x-axis position. Horsepower is calculated as
+Nm × RPM / 7,127.14. Save the map to apply it; the simulation linearly
+interpolates engine torque between points. Maps accept 2 to 32 points, with
+strictly increasing RPM values from 0 to 8,000 and finite non-negative torque.
+The car accelerates, coasts, brakes, and turns in its direction of travel.
+There is no drift behavior yet.
 
 The packages are deliberately separated so other clients can import `shared`
 and apply the same rules while using their own renderer or transport.
