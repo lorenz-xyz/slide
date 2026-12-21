@@ -1,0 +1,35 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - depguard
+
+  settings:
+    depguard:
+      rules:
+        server:
+          files:
+            - "server/**"
+          deny:
+            - pkg: "gittea.dev/lorenz-xyz/slide/render$"
+              desc: server must not depend on render
+        render:
+          files:
+            - "render/**"
+          deny:
+            - pkg: "gittea.dev/lorenz-xyz/slide/server$"
+              desc: render must not depend on server
+        shared:
+          files:
+            - "shared/**"
+          deny:
+            - pkg: "gittea.dev/lorenz-xyz/slide/render$"
+              desc: shared must not depend on render
+            - pkg: "gittea.dev/lorenz-xyz/slide/server$"
+              desc: shared must not depend on server
