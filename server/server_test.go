@@ -79,13 +79,14 @@ func TestDynoEndpointUpdatesMapAndRejectsInvalidMap(t *testing.T) {
 	}
 }
 
-func TestIndexContainsDynoAndForceTelemetryControls(t *testing.T) {
+func TestIndexServesBuiltFrontend(t *testing.T) {
 	handler := NewHandler(shared.New())
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
-	for _, want := range []string{"dyno-sliders", "dyno-chart", "torque-calculation", "net-force-calculation", "wheel-force-calculation"} {
-		if !strings.Contains(recorder.Body.String(), want) {
-			t.Errorf("index page missing %q", want)
-		}
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("GET / status = %d, want 200: %s", recorder.Code, recorder.Body.String())
+	}
+	if !strings.Contains(recorder.Body.String(), `<div id="root"></div>`) {
+		t.Fatal("frontend entry point does not contain the React root")
 	}
 }

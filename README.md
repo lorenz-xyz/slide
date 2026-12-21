@@ -1,14 +1,15 @@
 # Go game foundation
 
-A small, dependency-free starting point for a networked top-down driving game.
+A small starting point for a networked top-down driving game.
 The `shared` package owns world state and car physics; `render` converts a
 world snapshot to SVG; `server` exposes state and controls over HTTP and serves
-a minimal browser client.
+the React browser client built from TypeScript in `web/`.
 
 ## Run
 
 ```sh
-go run ./cmd/game-server
+npm --prefix web ci
+make run
 ```
 
 Open <http://localhost:8080>. Hold W or Up to accelerate, S or Down or Space
@@ -26,6 +27,10 @@ listen address.
 - `POST /api/shift?direction=down` shifts down one gear; use `direction=up` to
   shift up. The gears run from reverse (`-1`), through neutral (`0`), to fifth
   (`5`). Shifting stops at either end of that range.
+
+For frontend development, run the Go server in one terminal and `npm --prefix web run dev` in another. Vite proxies API requests to `localhost:8080`. The Go
+server serves the built files from `web/dist`; `WEB_DIR` can point it at a
+different build directory.
 
 The server advances the shared car simulation at 60 ticks per second with a
 vehicle mass of 1,170 kg. It subtracts rolling resistance from tire force using
@@ -65,8 +70,8 @@ that fail when code crosses a boundary:
   `render`.
 - `server` owns the authoritative engine and exposes it over HTTP.
 - `render` converts shared world state into SVG and has no server dependency.
-- The browser client sends actions to the server and draws from the returned
-  world state; it does not use the Go `render` package.
+- The React and TypeScript browser client sends actions to the server and draws
+  from the returned world state; it does not use the Go `render` package.
 - `depguard` enforces the Go package boundaries, and the lint target rejects
   comments in Go source files.
 
@@ -90,13 +95,14 @@ cannot import either package. Both `server` and `render` can depend on `shared`.
 
 ## Tests
 
-Run the Go unit and HTTP handler tests with:
+Install frontend dependencies once with `npm --prefix web ci`. Build the
+frontend and run the Go unit and HTTP handler tests with:
 
 ```sh
 make test
 ```
 
-Run the browser UI tests with:
+Build the frontend and run the browser UI tests with:
 
 ```sh
 make ui-test
@@ -104,5 +110,5 @@ make ui-test
 
 The UI tests use Node.js's built-in test runner and launch the game server plus
 headless Google Chrome or Chromium. Set `CHROME_BIN` to the browser executable
-path if it is not available as `google-chrome`, `chromium`, or `chromium-browser`
-on `PATH`.
+path if it is not available as `google-chrome`, `chromium`, `chromium-browser`,
+or `chrome` on `PATH`.

@@ -1,4 +1,4 @@
-.PHONY: lint vet test ui-test
+.PHONY: lint vet test ui-test web-install build-ui run
 
 lint: vet
 	go run ./cmd/commentcheck .
@@ -7,8 +7,17 @@ lint: vet
 vet:
 	go vet ./...
 
-test:
+web-install:
+	npm --prefix web ci
+
+build-ui:
+	npm --prefix web run build
+
+run: build-ui
+	go run ./cmd/game-server
+
+test: build-ui
 	go test ./...
 
-ui-test:
+ui-test: build-ui
 	node --test ./ui-tests/*.test.mjs

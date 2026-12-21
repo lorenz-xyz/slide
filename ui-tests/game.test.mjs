@@ -140,7 +140,7 @@ test('driving UI, telemetry, and dyno editor work in a browser', async () => {
   await waitFor(async () => (await evaluate("document.querySelector('#gear').textContent")) === '2', 'gear display to update');
   assert.equal(await evaluate("document.querySelector('#gear').textContent"), '2');
 
-  await evaluate("const slider=document.querySelector('#dyno-sliders input[data-rpm=\\\"5000\\\"]');slider.value='500';slider.dispatchEvent(new Event('input',{bubbles:true}))");
+  await evaluate("const slider=document.querySelector('#dyno-sliders input[data-rpm=\\\"5000\\\"]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(slider,'500');slider.dispatchEvent(new Event('input',{bubbles:true}));slider.dispatchEvent(new Event('change',{bubbles:true}))");
   assert.equal(await evaluate("[...document.querySelectorAll('#dyno-points tr')].find(row=>row.children[0].querySelector('input').value==='5000').children[1].querySelector('input').value"), '500');
   assert.match(await evaluate("document.querySelector('#dyno-chart').textContent"), /351 hp/);
   assert.equal(await evaluate("document.querySelector('#dyno-status').textContent"), 'Unsaved changes');
