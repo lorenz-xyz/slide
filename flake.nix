@@ -1,0 +1,28 @@
+{
+  description = "Development environment for the Go driving game and React UI";
+
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+
+  outputs = { nixpkgs, ... }:
+    let
+      systems = [ "x86_64-linux" "aarch64-linux" ];
+      forAllSystems = nixpkgs.lib.genAttrs systems;
+    in {
+      devShells = forAllSystems (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              go
+              nodejs_22
+              gnumake
+              golangci-lint
+              chromium
+              git
+            ];
+            CHROME_BIN = "${pkgs.chromium}/bin/chromium";
+          };
+        });
+    };
+}
