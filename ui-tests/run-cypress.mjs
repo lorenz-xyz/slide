@@ -33,11 +33,11 @@ async function waitForServer(url, process) {
   throw new Error('Timed out waiting for the game server')
 }
 
-function runCypress(baseURL) {
+function runCypress(baseURL, spec) {
   const executable = path.join(root, 'web', 'node_modules', '.bin', 'cypress')
   const browser = process.env.CHROME_BIN || 'chrome'
   return new Promise((resolve, reject) => {
-    const cypressProcess = spawn(executable, ['run', '--browser', browser], {
+    const cypressProcess = spawn(executable, ['run', '--browser', browser, '--spec', `ui-tests/${spec}`], {
       cwd: root,
       env: { ...process.env, CYPRESS_BASE_URL: baseURL },
       stdio: 'inherit',
@@ -61,7 +61,9 @@ try {
     stdio: 'ignore',
   })
   await waitForServer(baseURL, gameProcess)
-  await runCypress(baseURL)
+  for (const spec of ['driving.cy.js', 'dyno-editor.cy.js', 'gear-changing.cy.js']) {
+    await runCypress(baseURL, spec)
+  }
 } finally {
   gameProcess?.kill('SIGTERM')
   if (gameProcess && gameProcess.exitCode === null) await new Promise(resolve => gameProcess.once('exit', resolve))
