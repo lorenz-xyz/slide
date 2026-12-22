@@ -108,7 +108,7 @@ Build the frontend and run the browser UI tests with:
 make ui-test
 ```
 
-The UI tests use Node.js's built-in test runner and launch the game server plus
-headless Google Chrome or Chromium. Set `CHROME_BIN` to the browser executable
-path if it is not available as `google-chrome`, `chromium`, `chromium-browser`,
-or `chrome` on `PATH`.
+The UI tests use Cypress and launch the game server plus headless Chromium. The
+Nix development shell configures `CHROME_BIN`; outside Nix, set it to the
+browser executable path if it is not available as `chrome` or `chromium` on
+`PATH`.

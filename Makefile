@@ -20,4 +20,4 @@ test: build-ui
 	go test ./...
 
 ui-test: build-ui
-	node --test ./ui-tests/*.test.mjs
+	node ./ui-tests/run-cypress.mjs

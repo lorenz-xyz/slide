@@ -10,7 +10,10 @@
     in {
       devShells = forAllSystems (system:
         let
-          pkgs = import nixpkgs { inherit system; };
+          pkgs = import nixpkgs {
+            inherit system;
+            config.permittedInsecurePackages = [ "cypress-16.2.1" ];
+          };
         in {
           default = pkgs.mkShell {
             packages = with pkgs; [
@@ -19,9 +22,12 @@
               gnumake
               golangci-lint
               chromium
+              cypress
               git
             ];
             CHROME_BIN = "${pkgs.chromium}/bin/chromium";
+            CYPRESS_INSTALL_BINARY = "0";
+            CYPRESS_RUN_BINARY = "${pkgs.cypress}/bin/Cypress";
           };
         });
     };
