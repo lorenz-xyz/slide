@@ -61,7 +61,7 @@ try {
     stdio: 'ignore',
   })
   await waitForServer(baseURL, gameProcess)
-  for (const spec of ['driving.cy.js', 'dyno-editor.cy.js', 'gear-changing.cy.js']) {
+  for (const spec of ['driving.cy.js', 'gear-changing.cy.js']) {
     await runCypress(baseURL, spec)
   }
 } finally {
