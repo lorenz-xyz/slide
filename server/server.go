@@ -55,7 +55,8 @@ func newFrontendHandler() http.Handler {
 	return nil
 }
 
-func (s *Handler) world(w http.ResponseWriter, _ *http.Request) {
+func (s *Handler) world(w http.ResponseWriter, r *http.Request) {
+	s.engine.SetPaused(r.URL.Query().Has("test"))
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(s.engine.Snapshot())
 }

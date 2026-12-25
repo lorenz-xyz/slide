@@ -66,6 +66,7 @@ type Engine struct {
 	control Control
 	gear    int
 	limiter bool
+	paused  bool
 }
 
 func New() *Engine {
@@ -94,6 +95,12 @@ func (e *Engine) Snapshot() World {
 	world := e.world
 	world.DynoMap = append([]DynoPoint(nil), e.world.DynoMap...)
 	return world
+}
+
+func (e *Engine) SetPaused(paused bool) {
+	e.mu.Lock()
+	e.paused = paused
+	e.mu.Unlock()
 }
 
 func (e *Engine) SetDynoMap(points []DynoPoint) error {
@@ -150,6 +157,9 @@ func (e *Engine) Step(dt float64) {
 
 	e.mu.Lock()
 	defer e.mu.Unlock()
+	if e.paused {
+		return
+	}
 
 	const (
 		brakePower    = 520.0

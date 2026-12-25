@@ -32,6 +32,10 @@ For frontend development, run the Go server in one terminal and `npm --prefix we
 server serves the built files from `web/dist`; `WEB_DIR` can point it at a
 different build directory.
 
+Append `?test` to the site URL to pause simulation ticks during UI testing. For
+example, use `http://localhost:8080/?test`. The page continues polling the
+world state while its tick stays fixed.
+
 The server advances the shared car simulation at 60 ticks per second with a
 vehicle mass of 1,170 kg. It subtracts rolling resistance from tire force using
 a passenger-tire coefficient of 0.01, about 115 N on level ground. The net
