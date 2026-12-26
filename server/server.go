@@ -24,10 +24,7 @@ func NewHandler(engine *shared.Engine) http.Handler {
 	return mux
 }
 
-func (s *Handler) world(w http.ResponseWriter, r *http.Request) {
-	if r.URL.Query().Has("test") {
-		s.engine.SetPaused(true)
-	}
+func (s *Handler) world(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(s.engine.Snapshot())
 }

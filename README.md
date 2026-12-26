@@ -42,10 +42,6 @@ Vite proxies `/api` requests to the Go server at `localhost:8080`. The two
 servers run independently; building the React UI does not start or change the
 Go simulation server.
 
-Append `?test` to the UI URL to pause simulation ticks during UI testing. For
-example, use `http://localhost:5173/?test`. The page continues polling the
-world state while its tick stays fixed.
-
 The server advances the shared car simulation at 60 ticks per second with a
 vehicle mass of 1,170 kg. It subtracts rolling resistance from tire force using
 a passenger-tire coefficient of 0.01, about 115 N on level ground. The net
