@@ -11,4 +11,6 @@ Use the GitHub CLI (`gh`) to inspect and manage pull requests. Before opening a 
 3. Create a new branch from `master`, named after the issue (for example `tailwind-css`).
 4. Implement the issue in atomic commits. Reference the issue in the commit that completes it (`Closes #<number>`).
 5. Run `go vet ./...`, `go test ./...`, and the Cypress suite (`make ui-test`) against a running game server and UI before pushing.
-6. Push the branch and open a PR to `master` with `gh pr create`. Link the issue in the PR description and summarize the change and how it was tested.
+6. Take screenshots of the main page and, where possible, of every part of the UI the change affects. For visual changes, capture the same views on `master` (before) and on the branch (after). Save them in `tmp/screenshots/<branch>/` in the project root; `tmp/` is gitignored.
+7. Push the branch and open a PR to `master` with `gh pr create`. Link the issue in the PR description and summarize the change and how it was tested.
+8. Upload the screenshots to the `pr-screenshots` branch under `<branch>/` (never merge that branch) and embed them in the PR description with `https://raw.githubusercontent.com/lorenz-xyz/slide/pr-screenshots/<branch>/<file>.png` URLs.
