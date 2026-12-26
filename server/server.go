@@ -42,6 +42,11 @@ func (s *Handler) reset(w http.ResponseWriter, _ *http.Request) {
 	w.WriteHeader(http.StatusNoContent)
 }
 
+func (s *Handler) pause(w http.ResponseWriter, _ *http.Request) {
+	s.engine.SetPaused(true)
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func (s *Handler) control(w http.ResponseWriter, r *http.Request) {
 	var control shared.Control
 	decoder := json.NewDecoder(r.Body)
