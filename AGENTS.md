@@ -4,11 +4,15 @@ Make atomic Git commits. Each commit should contain one focused, related change.
 
 Use the GitHub CLI (`gh`) to inspect and manage pull requests. Before opening a PR, check for an existing PR with the same head and base; use `gh pr create` for new pull requests.
 
+## Branch names
+
+New branches must be named `feature/<github-username>/<issue-nr>_<issue-name>`, for example `feature/lorenz-xyz/2_ban-use-effect`. Use the GitHub username of the person working on the issue (`gh api user --jq .login`) and a short kebab-case version of the issue title. The `feature-branch` ruleset on GitHub rejects creating any other branch, except `master` and `pr-screenshots`, so every branch needs an issue.
+
 ## Working on a GitHub issue
 
 1. Read the issue with `gh issue view <number> --comments`.
 2. Switch to `master` and pull the latest changes (`git switch master && git pull`) before creating the branch.
-3. Create a new branch from `master`, named after the issue (for example `tailwind-css`).
+3. Create a new branch from `master` named as described in "Branch names" (for example `feature/lorenz-xyz/5_tailwind-css`).
 4. Implement the issue in atomic commits. Reference the issue in the commit that completes it (`Closes #<number>`).
 5. Run `go vet ./...`, `go test ./...`, and the Cypress suite (`make ui-test`) against a running game server and UI before pushing.
 6. Take screenshots of the main page and, where possible, of every part of the UI the change affects. For visual changes, capture the same views on `master` (before) and on the branch (after). Save them in `tmp/screenshots/<branch>/` in the project root; `tmp/` is gitignored.
