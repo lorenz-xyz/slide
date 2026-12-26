@@ -31,6 +31,7 @@
               chromium
               cypress
               git
+              gh
             ];
           };
         }
