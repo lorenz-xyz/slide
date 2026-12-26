@@ -10,6 +10,7 @@ describe('Driving', () => {
       cy.get('body').trigger('keyup', { key: 'w' })
       cy.request(`${backend}/api/world`).then(({ body: driven }) => {
         expect(driven.car.y).to.be.lessThan(start.car.y)
+        expect(driven.car.x).to.equal(start.car.x)
         cy.request('POST', `${backend}/api/pause`).its('status').should('equal', 204)
         cy.intercept('POST', '**/api/pause').as('uiPause')
         cy.contains('button', 'Menu').click()
