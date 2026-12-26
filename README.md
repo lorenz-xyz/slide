@@ -2,8 +2,8 @@
 
 A small starting point for a networked top-down driving game.
 The `shared` package owns world state and car physics; `render` converts a
-world snapshot to SVG; `server` exposes state and controls over HTTP and serves
-the React browser client built from TypeScript in `web/`.
+world snapshot to SVG; `server` exposes the simulation API over HTTP. The
+separate React UI lives in `web/` and is served by Vite.
 
 ## Run
 
@@ -12,15 +12,22 @@ npm --prefix web ci
 make run
 ```
 
-Open <http://localhost:8080>. Hold W or Up to accelerate, S or Down or Space
+In a second terminal, start the UI server:
+
+```sh
+make run-ui
+```
+
+Open <http://localhost:5173>. The Go simulation API listens on port 8080. Hold W or Up to accelerate, S or Down or Space
 to brake, A or Left and D or Right to steer, Q to downshift, and E to
 upshift. The car starts in first gear. Shift down through neutral into reverse
 before using the throttle to drive backward. Set `GAME_ADDR` to change the
-listen address.
+Go server listen address.
 
 ## HTTP API
 
 - `GET /api/world` returns the current world as JSON.
+- `POST /api/pause` pauses simulation ticks.
 - `POST /api/control` accepts `{"throttle":1,"steering":0,"brake":false}`.
   Throttle ranges from `0` to `1`, steering from `-1` to `1`, and brake is a
   boolean. The control remains active until another control update arrives.
@@ -28,12 +35,12 @@ listen address.
   shift up. The gears run from reverse (`-1`), through neutral (`0`), to fifth
   (`5`). Shifting stops at either end of that range.
 
-For frontend development, run the Go server in one terminal and `npm --prefix web run dev` in another. Vite proxies API requests to `localhost:8080`. The Go
-server serves the built files from `web/dist`; `WEB_DIR` can point it at a
-different build directory.
+Vite proxies `/api` requests to the Go server at `localhost:8080`. The two
+servers run independently; building the React UI does not start or change the
+Go simulation server.
 
-Append `?test` to the site URL to pause simulation ticks during UI testing. For
-example, use `http://localhost:8080/?test`. The page continues polling the
+Append `?test` to the UI URL to pause simulation ticks during UI testing. For
+example, use `http://localhost:5173/?test`. The page continues polling the
 world state while its tick stays fixed.
 
 The server advances the shared car simulation at 60 ticks per second with a
@@ -106,13 +113,12 @@ frontend and run the Go unit and HTTP handler tests with:
 make test
 ```
 
-Build the frontend and run the browser UI tests with:
+With both servers running, run the browser UI tests with:
 
 ```sh
 make ui-test
 ```
 
-The UI tests use Cypress and launch the game server plus headless Chromium. The
-Nix development shell configures `CHROME_BIN`; outside Nix, set it to the
-browser executable path if it is not available as `chrome` or `chromium` on
-`PATH`.
+The UI tests use Cypress and headless Chromium. The Nix development shell
+configures `CHROME_BIN`; outside Nix, set it to the browser executable path if
+it is not available as `chrome` or `chromium` on `PATH`.

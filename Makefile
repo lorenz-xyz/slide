@@ -1,4 +1,4 @@
-.PHONY: lint vet test ui-test web-install build-ui run
+.PHONY: lint vet test ui-test web-install build-ui run run-ui
 
 lint: vet
 	go run ./cmd/commentcheck .
@@ -13,11 +13,14 @@ web-install:
 build-ui:
 	npm --prefix web run build
 
-run: build-ui
+run:
 	go run ./cmd/game-server
+
+run-ui:
+	npm --prefix web run dev
 
 test: build-ui
 	go test ./...
 
-ui-test: build-ui
-	node ./ui-tests/run-cypress.mjs
+ui-test:
+	npm --prefix web run cypress:run
