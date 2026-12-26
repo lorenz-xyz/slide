@@ -103,6 +103,15 @@ does not include a rule for banning all comments. `depguard` enforces that
 `server` cannot import `render`, `render` cannot import `server`, and `shared`
 cannot import either package. Both `server` and `render` can depend on `shared`.
 
+`make lint` also runs [Oxlint](https://oxc.rs/docs/guide/usage/linter) on the
+React client (`npm --prefix web run lint`). A local Oxlint plugin in
+`web/lint/no-effect-hooks.js` bans `useEffect`, `useLayoutEffect`, and
+`useInsertionEffect`: derive values during render, handle actions in event
+handlers, and subscribe to external systems with `useSyncExternalStore` or a
+ref callback. The project uses Oxlint because `typescript-eslint` does not
+support TypeScript 7, and the plugin reports every reference to the hook names
+because `no-restricted-imports` misses access through a default `React` import.
+
 ## Tests
 
 Install frontend dependencies once with `npm --prefix web ci`. Build the
