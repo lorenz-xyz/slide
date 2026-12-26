@@ -22,7 +22,7 @@ jobs:
           nix develop --command bash -euo pipefail -c '
             export CYPRESS_INSTALL_BINARY=0
             npm ci --prefix web
-            export CYPRESS_RUN_BINARY="$(command -v cypress)"
+            export CYPRESS_RUN_BINARY="$(command -v Cypress)"
             go build -o /tmp/game-server ./cmd/game-server
 
             /tmp/game-server > /tmp/game-server.log 2>&1 &
