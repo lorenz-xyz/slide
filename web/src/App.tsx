@@ -174,6 +174,18 @@ function App() {
     }
   }
 
+  const resetSimulation = async () => {
+    held.current.clear()
+    await controlQueue.current
+    const response = await fetch('/api/reset', { method: 'POST' })
+    if (response.ok) {
+      setSimulationPaused(false)
+      setDirty(false)
+      setDynoStatus('')
+      setMenuOpen(false)
+    }
+  }
+
   const sendControl = () => {
     const keys = held.current
     const control: Control = {
@@ -275,6 +287,7 @@ function App() {
         <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
         <h2>Menu</h2>
         <button type="button" className="menu-pause" onClick={() => void pauseSimulation()}>Pause simulation</button>
+        <button type="button" className="menu-pause" onClick={() => void resetSimulation()}>Reset simulation</button>
       </section>
     </div>}
     {world && <GameScene world={world} />}

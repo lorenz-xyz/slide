@@ -103,6 +103,17 @@ func (e *Engine) SetPaused(paused bool) {
 	e.mu.Unlock()
 }
 
+func (e *Engine) Reset() {
+	initial := New()
+	e.mu.Lock()
+	e.world = initial.world
+	e.control = initial.control
+	e.gear = initial.gear
+	e.limiter = initial.limiter
+	e.paused = initial.paused
+	e.mu.Unlock()
+}
+
 func (e *Engine) SetDynoMap(points []DynoPoint) error {
 	if len(points) < 2 || len(points) > 32 {
 		return ErrInvalidDynoMap

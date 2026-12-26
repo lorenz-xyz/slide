@@ -17,6 +17,7 @@ func NewHandler(engine *shared.Engine) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/world", s.world)
 	mux.HandleFunc("POST /api/pause", s.pause)
+	mux.HandleFunc("POST /api/reset", s.reset)
 	mux.HandleFunc("POST /api/control", s.control)
 	mux.HandleFunc("POST /api/shift", s.shift)
 	mux.HandleFunc("POST /api/dyno", s.dyno)
@@ -33,6 +34,11 @@ func (s *Handler) world(w http.ResponseWriter, r *http.Request) {
 
 func (s *Handler) pause(w http.ResponseWriter, _ *http.Request) {
 	s.engine.SetPaused(true)
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (s *Handler) reset(w http.ResponseWriter, _ *http.Request) {
+	s.engine.Reset()
 	w.WriteHeader(http.StatusNoContent)
 }
 
