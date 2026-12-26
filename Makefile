@@ -1,4 +1,4 @@
-.PHONY: lint vet test ui-test web-install build-ui run run-ui
+.PHONY: lint vet test ui-test web-install build-ui run run-sim run-ui
 
 lint: vet
 	go run ./cmd/commentcheck .
@@ -13,11 +13,14 @@ web-install:
 build-ui:
 	npm --prefix web run build
 
-run:
+run-sim:
 	go run ./cmd/game-server
 
 run-ui:
 	npm --prefix web run dev
+
+run:
+	$(MAKE) --jobs=2 run-sim run-ui
 
 test: build-ui
 	go test ./...

@@ -12,9 +12,11 @@ npm --prefix web ci
 make run
 ```
 
-In a second terminal, start the UI server:
+`make run` starts the Go simulation server and the React UI server together.
+To run them separately, use these targets in separate terminals:
 
 ```sh
+make run-sim
 make run-ui
 ```
 
