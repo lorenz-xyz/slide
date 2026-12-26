@@ -241,7 +241,11 @@ function App() {
   const sliderMax = Math.max(1000, Math.ceil(Math.max(...points.map(point => point.torque), 0) / 500) * 500 + 500)
 
   return <main>
-    <h1>First drive</h1>
+    <header className="site-header">
+      <span className="menu-label">Menu</span>
+      <h1>First drive</h1>
+      <span aria-hidden="true" />
+    </header>
     {world && <GameScene world={world} />}
     <section className="dashboard">
       <div className="gear-box"><span className="gear-label">GEAR</span><span id="gear" className="gear-value">{gearName(world?.gear ?? 1)}</span></div>
