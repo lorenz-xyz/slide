@@ -4,60 +4,36 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 
 	"gittea.dev/lorenz-xyz/slide/shared"
 )
 
 type Handler struct {
-	engine   *shared.Engine
-	frontend http.Handler
+	engine *shared.Engine
 }
 
 func NewHandler(engine *shared.Engine) http.Handler {
-	s := &Handler{engine: engine, frontend: newFrontendHandler()}
+	s := &Handler{engine: engine}
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /", s.index)
 	mux.HandleFunc("GET /api/world", s.world)
+	mux.HandleFunc("POST /api/pause", s.pause)
 	mux.HandleFunc("POST /api/control", s.control)
 	mux.HandleFunc("POST /api/shift", s.shift)
 	mux.HandleFunc("POST /api/dyno", s.dyno)
 	return mux
 }
 
-func (s *Handler) index(w http.ResponseWriter, r *http.Request) {
-	if s.frontend == nil {
-		http.Error(w, "frontend assets are missing; run make build-ui", http.StatusServiceUnavailable)
-		return
+func (s *Handler) world(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Query().Has("test") {
+		s.engine.SetPaused(true)
 	}
-	s.frontend.ServeHTTP(w, r)
-}
-
-func newFrontendHandler() http.Handler {
-	candidates := []string{}
-	if configured := os.Getenv("WEB_DIR"); configured != "" {
-		candidates = append(candidates, configured)
-	}
-	cwd, err := os.Getwd()
-	if err == nil {
-		candidates = append(candidates, filepath.Join(cwd, "web", "dist"), filepath.Join(cwd, "..", "web", "dist"))
-	}
-	if executable, err := os.Executable(); err == nil {
-		dir := filepath.Dir(executable)
-		candidates = append(candidates, filepath.Join(dir, "web", "dist"), filepath.Join(dir, "..", "web", "dist"))
-	}
-	for _, candidate := range candidates {
-		if info, err := os.Stat(filepath.Join(candidate, "index.html")); err == nil && !info.IsDir() {
-			return http.FileServer(http.Dir(candidate))
-		}
-	}
-	return nil
-}
-
-func (s *Handler) world(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(s.engine.Snapshot())
+}
+
+func (s *Handler) pause(w http.ResponseWriter, _ *http.Request) {
+	s.engine.SetPaused(true)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Handler) control(w http.ResponseWriter, r *http.Request) {

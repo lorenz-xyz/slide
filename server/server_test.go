@@ -79,14 +79,11 @@ func TestDynoEndpointUpdatesMapAndRejectsInvalidMap(t *testing.T) {
 	}
 }
 
-func TestIndexServesBuiltFrontend(t *testing.T) {
+func TestRootDoesNotServeFrontend(t *testing.T) {
 	handler := NewHandler(shared.New())
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/", nil))
-	if recorder.Code != http.StatusOK {
-		t.Fatalf("GET / status = %d, want 200: %s", recorder.Code, recorder.Body.String())
-	}
-	if !strings.Contains(recorder.Body.String(), `<div id="root"></div>`) {
-		t.Fatal("frontend entry point does not contain the React root")
+	if recorder.Code != http.StatusNotFound {
+		t.Fatalf("GET / status = %d, want 404", recorder.Code)
 	}
 }

@@ -121,6 +121,9 @@ function DynoChart({ points }: { points: DynoPoint[] }) {
 }
 
 function App() {
+  const testMode = new URLSearchParams(window.location.search).has('test')
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [simulationPaused, setSimulationPaused] = useState(false)
   const [world, setWorld] = useState<World | null>(null)
   const [points, setPoints] = useState<DynoPoint[]>([])
   const [dirty, setDirty] = useState(false)
@@ -130,10 +133,19 @@ function App() {
   const car = world?.car ?? emptyCar
 
   useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
+
+  useEffect(() => {
     let active = true
     const refresh = async () => {
       try {
-        const response = await fetch('/api/world')
+        const response = await fetch(testMode ? '/api/world?test' : '/api/world')
         if (!response.ok) return
         const next: World = await response.json()
         if (!active) return
@@ -143,13 +155,24 @@ function App() {
         if (active) setDynoStatus('Waiting for game server')
       }
     }
-    void refresh()
-    const timer = window.setInterval(() => void refresh(), 33)
+    let timer: number | undefined
+    if (!simulationPaused) {
+      void refresh()
+      timer = window.setInterval(() => void refresh(), 33)
+    }
     return () => {
       active = false
-      window.clearInterval(timer)
+      if (timer !== undefined) window.clearInterval(timer)
     }
-  }, [dirty])
+  }, [dirty, simulationPaused])
+
+  const pauseSimulation = async () => {
+    const response = await fetch('/api/pause', { method: 'POST' })
+    if (response.ok) {
+      setSimulationPaused(true)
+      setMenuOpen(false)
+    }
+  }
 
   const sendControl = () => {
     const keys = held.current
@@ -240,7 +263,20 @@ function App() {
   const sliderMax = Math.max(1000, Math.ceil(Math.max(...points.map(point => point.torque), 0) / 500) * 500 + 500)
 
   return <main>
-    <h1>First drive</h1>
+    <header className="site-header">
+      <button type="button" className="menu-label" onClick={() => setMenuOpen(true)}>Menu</button>
+      <h1>First drive</h1>
+      <span aria-hidden="true" />
+    </header>
+    {menuOpen && <div className="menu-backdrop" onMouseDown={event => {
+      if (event.target === event.currentTarget) setMenuOpen(false)
+    }}>
+      <section className="menu-popup" role="dialog" aria-modal="true" aria-label="Menu">
+        <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
+        <h2>Menu</h2>
+        <button type="button" className="menu-pause" onClick={() => void pauseSimulation()}>Pause simulation</button>
+      </section>
+    </div>}
     {world && <GameScene world={world} />}
     <section className="dashboard">
       <div className="gear-box"><span className="gear-label">GEAR</span><span id="gear" className="gear-value">{gearName(world?.gear ?? 1)}</span></div>

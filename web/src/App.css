@@ -5,6 +5,13 @@
 }
 
 main { padding: 1rem 0 2rem; }
+.site-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.menu-label { position: fixed; top: 1rem; left: 1rem; z-index: 10; padding: .4rem .65rem; color: #c4d6de; background: #1d2a34; border: 1px solid #38515f; border-radius: 6px; cursor: pointer; }
+.menu-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 1rem; background: rgb(0 0 0 / 65%); }
+.menu-popup { position: relative; width: min(24rem, 100%); min-height: 12rem; padding: 1.25rem; text-align: left; background: #1d2a34; border: 1px solid #456271; border-radius: 12px; box-shadow: 0 1rem 3rem rgb(0 0 0 / 35%); }
+.menu-popup h2 { margin: 0; font-size: 1.2rem; }
+.menu-close { position: absolute; top: .65rem; right: .65rem; padding: .2rem .5rem; color: #eaf3f6; background: #263b49; border: 1px solid #456271; border-radius: 5px; font-size: 1.2rem; cursor: pointer; }
+.menu-pause { margin-top: 1.5rem; padding: .5rem .75rem; color: #eaf3f6; background: #263b49; border: 1px solid #456271; border-radius: 5px; cursor: pointer; }
 h1 { font-size: 1.4rem; font-weight: 600; }
 #board { width: 100%; border: 1px solid #304452; border-radius: 12px; overflow: hidden; }
 #board svg { display: block; width: 100%; height: auto; }
