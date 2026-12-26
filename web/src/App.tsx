@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import './App.css'
 
 type Car = {
   x: number
@@ -39,6 +38,12 @@ const emptyCar: Car = {
   engineRunning: true, limiterActive: false,
 }
 
+const panel = 'min-w-24 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 sm:min-w-28 sm:px-4 sm:py-2'
+const panelLabel = 'block text-xs tracking-widest text-slate-400'
+const meter = 'mx-auto mt-1 block h-3 w-28 accent-emerald-300'
+const button = 'cursor-pointer rounded border border-slate-600 bg-slate-800 px-2.5 py-1.5 text-slate-100'
+const input = 'w-24 rounded border border-slate-700 bg-slate-950 p-1 text-slate-100'
+
 function gearName(gear: number) {
   return gear === -1 ? 'R' : gear === 0 ? 'N' : String(gear)
 }
@@ -60,8 +65,8 @@ function torqueAt(points: DynoPoint[], rpm: number) {
 function GameScene({ world }: { world: World }) {
   const { car } = world
   return (
-    <div id="board">
-      <svg viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label="Top-down car driving area">
+    <div id="board" className="w-full overflow-hidden rounded-xl border border-slate-700">
+      <svg className="block h-auto w-full" viewBox={`0 0 ${world.width} ${world.height}`} role="img" aria-label="Top-down car driving area">
         <rect width={world.width} height={world.height} fill="#31563f" />
         {Array.from({ length: 12 }, (_, index) => (
           <path key={index} d={`M ${40 + index * 80} 0 V ${world.height}`} stroke="white" strokeOpacity=".035" strokeWidth="2" />
@@ -89,7 +94,7 @@ function DynoChart({ points }: { points: DynoPoint[] }) {
   const yHP = (hp: number) => bottom - hp / maxHP * (bottom - top)
   const path = (value: (point: DynoPoint) => number, scale: (value: number) => number) => points.map((point, index) => `${index === 0 ? 'M' : 'L'} ${x(point.rpm)} ${scale(value(point))}`).join(' ')
   return (
-    <svg id="dyno-chart" viewBox="0 0 800 330" role="img" aria-label="Engine torque versus RPM with torque values aligned below RPM values">
+    <svg id="dyno-chart" className="mx-auto my-2 max-w-3xl rounded-lg bg-slate-900" viewBox="0 0 800 330" role="img" aria-label="Engine torque versus RPM with torque values aligned below RPM values">
       {[0, 1, 2, 3, 4].map(index => {
         const torque = maxTorque * index / 4
         const y = yTorque(torque)
@@ -274,32 +279,32 @@ function App() {
   const torqueGate = car.torqueEnabled ? 1 : 0
   const sliderMax = Math.max(1000, Math.ceil(Math.max(...points.map(point => point.torque), 0) / 500) * 500 + 500)
 
-  return <main>
-    <header className="site-header">
-      <button type="button" className="menu-label" onClick={() => setMenuOpen(true)}>Menu</button>
-      <h1>First drive</h1>
+  return <main className="mx-auto w-11/12 max-w-6xl pt-4 pb-8 text-center">
+    <header className="flex justify-center">
+      <button type="button" className="fixed top-4 left-4 z-10 cursor-pointer rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-300" onClick={() => setMenuOpen(true)}>Menu</button>
+      <h1 className="my-5 text-2xl font-semibold">First drive</h1>
       <span aria-hidden="true" />
     </header>
-    {menuOpen && <div className="menu-backdrop" onMouseDown={event => {
+    {menuOpen && <div className="fixed inset-0 z-20 grid place-items-center bg-black/65 p-4" onMouseDown={event => {
       if (event.target === event.currentTarget) setMenuOpen(false)
     }}>
-      <section className="menu-popup" role="dialog" aria-modal="true" aria-label="Menu">
-        <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
-        <h2>Menu</h2>
-        <button type="button" className="menu-pause" onClick={() => void pauseSimulation()}>Pause simulation</button>
-        <button type="button" className="menu-pause" onClick={() => void resetSimulation()}>Reset simulation</button>
+      <section className="relative min-h-48 w-full max-w-sm rounded-xl border border-slate-600 bg-slate-900 p-5 text-left shadow-2xl" role="dialog" aria-modal="true" aria-label="Menu">
+        <button type="button" className="absolute top-2.5 right-2.5 cursor-pointer rounded border border-slate-600 bg-slate-800 px-2 py-0.5 text-xl text-slate-100" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
+        <h2 className="text-xl font-bold">Menu</h2>
+        <button type="button" className="mt-6 mr-2 cursor-pointer rounded border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100" onClick={() => void pauseSimulation()}>Pause simulation</button>
+        <button type="button" className="mt-6 mr-2 cursor-pointer rounded border border-slate-600 bg-slate-800 px-3 py-2 text-slate-100" onClick={() => void resetSimulation()}>Reset simulation</button>
       </section>
     </div>}
     {world && <GameScene world={world} />}
-    <section className="dashboard">
-      <div className="gear-box"><span className="gear-label">GEAR</span><span id="gear" className="gear-value">{gearName(world?.gear ?? 1)}</span></div>
-      <div className="meter-box"><label className="meter-label" htmlFor="rpm-meter">ENGINE RPM <output id="rpm-value">{Math.round(car.rpm)}</output></label><meter id="rpm-meter" min={0} max={8000} low={1800} high={7000} optimum={4000} value={car.rpm} /></div>
-      <div className="meter-box"><label className="meter-label" htmlFor="speed-meter">SPEED <output id="speed-value">{speed} km/h</output></label><meter id="speed-meter" min={0} max={330} value={speed} /></div>
-      <p id="status">{car.limiterActive ? 'REV LIMITER' : `Tick ${world?.tick ?? 0}`}</p>
+    <section className="mx-auto my-3 flex flex-wrap items-center justify-center gap-2 sm:gap-4">
+      <div className={panel}><span className={panelLabel}>GEAR</span><span id="gear" className="block text-3xl font-bold text-emerald-300">{gearName(world?.gear ?? 1)}</span></div>
+      <div className={panel}><label className={panelLabel} htmlFor="rpm-meter">ENGINE RPM <output id="rpm-value">{Math.round(car.rpm)}</output></label><meter id="rpm-meter" className={meter} min={0} max={8000} low={1800} high={7000} optimum={4000} value={car.rpm} /></div>
+      <div className={panel}><label className={panelLabel} htmlFor="speed-meter">SPEED <output id="speed-value">{speed} km/h</output></label><meter id="speed-meter" className={meter} min={0} max={330} value={speed} /></div>
+      <p id="status" className="text-sm text-slate-400">{car.limiterActive ? 'REV LIMITER' : `Tick ${world?.tick ?? 0}`}</p>
     </section>
-    <p className="hint">W / ↑ accelerate · S / ↓ or Space brake · A / ← and D / → steer · Q / E shift</p>
-    <details>
-      <summary>Developer menu</summary>
+    <p className="my-4 leading-relaxed text-slate-400 sm:leading-normal">W / ↑ accelerate · S / ↓ or Space brake · A / ← and D / → steer · Q / E shift</p>
+    <details className="mx-auto my-3 space-y-4 text-sm text-slate-400">
+      <summary className="cursor-pointer text-slate-300">Developer menu</summary>
       <p>Engine torque: <strong><output id="engine-torque-value">{car.engineTorque.toFixed(1)} Nm</output></strong></p>
       <p>Current gear ratio: <strong><output id="gear-ratio-value">{car.gearRatio.toFixed(3)}</output></strong></p>
       <p>Final drive: <strong><output id="final-drive-value">{car.finalDrive.toFixed(3)}</output></strong></p>
@@ -312,21 +317,21 @@ function App() {
       <p>Gearbox output speed: <strong><output id="gearbox-speed">{Math.round(car.gearboxOutputRPM)} RPM</output></strong></p>
       <p>Differential output speed: <strong><output id="diff-speed">{Math.round(car.differentialOutputRPM)} RPM</output></strong></p>
       <p>Tire circumference (205/60R15): <strong><output id="tire-circumference">{car.tireCircumferenceM.toFixed(3)} m</output></strong></p>
-      <h3>Dyno sheet editor</h3>
+      <h3 className="text-lg font-bold">Dyno sheet editor</h3>
       <p>Set engine torque at each 1,000 RPM interval.</p>
-      <div id="dyno-sliders">{Array.from({ length: 8 }, (_, index) => {
+      <div id="dyno-sliders" className="mx-auto grid max-w-4xl grid-cols-4 gap-2 sm:grid-cols-8">{Array.from({ length: 8 }, (_, index) => {
         const rpm = (index + 1) * 1000
         const torque = Math.round(torqueAt(points, rpm))
-        return <label key={rpm}><span>{rpm} RPM</span><input aria-label={`Torque slider ${rpm} RPM`} type="range" min="0" max={sliderMax} step="1" data-rpm={rpm} value={torque} onChange={event => updateSlider(rpm, Number(event.target.value))} /><output>{torque} Nm</output></label>
+        return <label key={rpm} className="flex flex-col items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 p-2"><span>{rpm} RPM</span><input aria-label={`Torque slider ${rpm} RPM`} className="h-32 w-5 accent-emerald-300 [direction:rtl] [writing-mode:vertical-lr]" type="range" min="0" max={sliderMax} step="1" data-rpm={rpm} value={torque} onChange={event => updateSlider(rpm, Number(event.target.value))} /><output>{torque} Nm</output></label>
       })}</div>
       <p>Torque and horsepower curves. RPM, torque, and HP values are aligned below each point.</p>
       <DynoChart points={points} />
-      <table><thead><tr><th>RPM</th><th>Torque (Nm)</th><th></th></tr></thead><tbody id="dyno-points">{points.map((point, index) => <tr key={`${index}-${point.rpm}`}>
-        <td><input aria-label={`RPM point ${index + 1}`} type="number" min="0" max="8000" step="100" value={point.rpm} onChange={event => updatePoint(index, 'rpm', Number(event.target.value))} /></td>
-        <td><input aria-label={`Torque point ${index + 1}`} type="number" min="0" step="1" value={point.torque} onChange={event => updatePoint(index, 'torque', Number(event.target.value))} /></td>
-        <td><button type="button" onClick={() => { setPoints(points.filter((_, pointIndex) => pointIndex !== index)); setDirty(true); setDynoStatus('Unsaved changes') }}>Remove</button></td>
+      <table className="mx-auto my-2"><thead><tr><th className="px-1.5 py-1 font-bold">RPM</th><th className="px-1.5 py-1 font-bold">Torque (Nm)</th><th className="px-1.5 py-1 font-bold"></th></tr></thead><tbody id="dyno-points">{points.map((point, index) => <tr key={`${index}-${point.rpm}`}>
+        <td className="px-1.5 py-1"><input aria-label={`RPM point ${index + 1}`} className={input} type="number" min="0" max="8000" step="100" value={point.rpm} onChange={event => updatePoint(index, 'rpm', Number(event.target.value))} /></td>
+        <td className="px-1.5 py-1"><input aria-label={`Torque point ${index + 1}`} className={input} type="number" min="0" step="1" value={point.torque} onChange={event => updatePoint(index, 'torque', Number(event.target.value))} /></td>
+        <td className="px-1.5 py-1"><button type="button" className={button} onClick={() => { setPoints(points.filter((_, pointIndex) => pointIndex !== index)); setDirty(true); setDynoStatus('Unsaved changes') }}>Remove</button></td>
       </tr>)}</tbody></table>
-      <button id="dyno-add" type="button" onClick={addPoint}>Add point</button>{' '}<button id="dyno-save" type="button" onClick={() => void saveMap()}>Save map</button>
+      <button id="dyno-add" type="button" className={button} onClick={addPoint}>Add point</button>{' '}<button id="dyno-save" type="button" className={button} onClick={() => void saveMap()}>Save map</button>
       <p id="dyno-status">{dynoStatus}</p>
       <p id="engine-state">{car.engineRunning ? 'Engine running' : 'Engine stalled · shift down or select neutral'}</p>
     </details>
