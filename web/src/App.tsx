@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
 
 type Car = {
   x: number
@@ -125,55 +125,69 @@ function DynoChart({ points }: { points: DynoPoint[] }) {
   )
 }
 
+type WorldSnapshot = { world: World | null; offline: boolean }
+
+const worldListeners = new Set<() => void>()
+let worldSnapshot: WorldSnapshot = { world: null, offline: false }
+let worldTimer: number | undefined
+let worldPolling = true
+
+async function refreshWorld() {
+  try {
+    const response = await fetch('/api/world')
+    if (!response.ok) return
+    worldSnapshot = { world: await response.json(), offline: false }
+  } catch {
+    if (worldSnapshot.offline) return
+    worldSnapshot = { ...worldSnapshot, offline: true }
+  }
+  worldListeners.forEach(listener => listener())
+}
+
+function stopWorldTimer() {
+  if (worldTimer !== undefined) window.clearInterval(worldTimer)
+  worldTimer = undefined
+}
+
+function setWorldPolling(enabled: boolean) {
+  worldPolling = enabled
+  stopWorldTimer()
+  if (enabled && worldListeners.size > 0) {
+    void refreshWorld()
+    worldTimer = window.setInterval(() => void refreshWorld(), 33)
+  }
+}
+
+function subscribeWorld(listener: () => void) {
+  worldListeners.add(listener)
+  if (worldListeners.size === 1) setWorldPolling(worldPolling)
+  return () => {
+    worldListeners.delete(listener)
+    if (worldListeners.size === 0) stopWorldTimer()
+  }
+}
+
+function getWorldSnapshot() {
+  return worldSnapshot
+}
+
+const drivingKeys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '])
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [simulationPaused, setSimulationPaused] = useState(false)
-  const [world, setWorld] = useState<World | null>(null)
-  const [points, setPoints] = useState<DynoPoint[]>([])
-  const [dirty, setDirty] = useState(false)
+  const { world, offline } = useSyncExternalStore(subscribeWorld, getWorldSnapshot)
+  const [draftPoints, setDraftPoints] = useState<DynoPoint[] | null>(null)
   const [dynoStatus, setDynoStatus] = useState('')
   const held = useRef(new Set<string>())
   const controlQueue = useRef(Promise.resolve())
   const car = world?.car ?? emptyCar
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
-  }, [menuOpen])
-
-  useEffect(() => {
-    let active = true
-    const refresh = async () => {
-      try {
-        const response = await fetch('/api/world')
-        if (!response.ok) return
-        const next: World = await response.json()
-        if (!active) return
-        setWorld(next)
-        if (!dirty) setPoints(current => JSON.stringify(current) === JSON.stringify(next.dynoMap) ? current : next.dynoMap)
-      } catch {
-        if (active) setDynoStatus('Waiting for game server')
-      }
-    }
-    let timer: number | undefined
-    if (!simulationPaused) {
-      void refresh()
-      timer = window.setInterval(() => void refresh(), 33)
-    }
-    return () => {
-      active = false
-      if (timer !== undefined) window.clearInterval(timer)
-    }
-  }, [dirty, simulationPaused])
+  const points = draftPoints ?? world?.dynoMap ?? []
+  const status = dynoStatus || (offline ? 'Waiting for game server' : '')
 
   const pauseSimulation = async () => {
     const response = await fetch('/api/pause', { method: 'POST' })
     if (response.ok) {
-      setSimulationPaused(true)
+      setWorldPolling(false)
       setMenuOpen(false)
     }
   }
@@ -183,37 +197,41 @@ function App() {
     await controlQueue.current
     const response = await fetch('/api/reset', { method: 'POST' })
     if (response.ok) {
-      setSimulationPaused(false)
-      setDirty(false)
+      await refreshWorld()
+      setWorldPolling(true)
+      setDraftPoints(null)
       setDynoStatus('')
       setMenuOpen(false)
     }
   }
 
-  const sendControl = () => {
-    const keys = held.current
-    const control: Control = {
-      throttle: Number(keys.has('w') || keys.has('arrowup')),
-      steering: Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft')),
-      brake: keys.has('s') || keys.has('arrowdown') || keys.has(' '),
+  const listenToKeyboard = useCallback((node: HTMLElement | null) => {
+    if (!node) return
+    const sendControl = () => {
+      const keys = held.current
+      const control: Control = {
+        throttle: Number(keys.has('w') || keys.has('arrowup')),
+        steering: Number(keys.has('d') || keys.has('arrowright')) - Number(keys.has('a') || keys.has('arrowleft')),
+        brake: keys.has('s') || keys.has('arrowdown') || keys.has(' '),
+      }
+      controlQueue.current = controlQueue.current.then(() => fetch('/api/control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(control),
+      })).then(() => undefined).catch(() => undefined)
     }
-    controlQueue.current = controlQueue.current.then(() => fetch('/api/control', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(control),
-    })).then(() => undefined).catch(() => undefined)
-  }
-
-  useEffect(() => {
-    const keys = new Set(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '])
     const onKeyDown = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
+      if (key === 'escape') {
+        setMenuOpen(false)
+        return
+      }
       if (key === 'q' || key === 'e') {
         event.preventDefault()
         if (!event.repeat) void fetch(`/api/shift?direction=${key === 'q' ? 'down' : 'up'}`, { method: 'POST' })
         return
       }
-      if (keys.has(key)) {
+      if (drivingKeys.has(key)) {
         event.preventDefault()
         if (!held.current.has(key)) {
           held.current.add(key)
@@ -240,15 +258,13 @@ function App() {
 
   const updatePoint = (index: number, key: keyof DynoPoint, value: number) => {
     const next = points.map((point, pointIndex) => pointIndex === index ? { ...point, [key]: value } : point)
-    setPoints(next)
-    setDirty(true)
+    setDraftPoints(next)
     setDynoStatus('Unsaved changes')
   }
 
   const updateSlider = (rpm: number, torque: number) => {
     const next = [...points.filter(point => point.rpm !== rpm), { rpm, torque }].sort((a, b) => a.rpm - b.rpm)
-    setPoints(next)
-    setDirty(true)
+    setDraftPoints(next)
     setDynoStatus('Unsaved changes')
   }
 
@@ -258,8 +274,7 @@ function App() {
       setDynoStatus(points.length >= 32 ? 'Maximum 32 points' : 'No higher RPM available')
       return
     }
-    setPoints([...points, { rpm: (last?.rpm ?? 0) + 1000, torque: last?.torque ?? 200 }])
-    setDirty(true)
+    setDraftPoints([...points, { rpm: (last?.rpm ?? 0) + 1000, torque: last?.torque ?? 200 }])
     setDynoStatus('Unsaved changes')
   }
 
@@ -269,8 +284,11 @@ function App() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ points }),
     })
+    if (response.ok) {
+      await refreshWorld()
+      setDraftPoints(null)
+    }
     setDynoStatus(response.ok ? 'Dyno map saved' : await response.text())
-    if (response.ok) setDirty(false)
   }
 
   const speed = Math.round(Math.abs(car.speed) * 0.36)
@@ -278,7 +296,7 @@ function App() {
   const torqueGate = car.torqueEnabled ? 1 : 0
   const sliderMax = Math.max(1000, Math.ceil(Math.max(...points.map(point => point.torque), 0) / 500) * 500 + 500)
 
-  return <main className="mx-auto w-11/12 max-w-6xl pt-4 pb-8 text-center">
+  return <main ref={listenToKeyboard} className="mx-auto w-11/12 max-w-6xl pt-4 pb-8 text-center">
     <header className="flex justify-center">
       <button type="button" className="fixed top-4 left-4 z-10 cursor-pointer rounded-md border border-slate-700 bg-slate-900 px-3 py-1.5 text-slate-300" onClick={() => setMenuOpen(true)}>Menu</button>
       <h1 className="my-5 text-2xl font-semibold">First drive</h1>
@@ -328,10 +346,10 @@ function App() {
       <table className="mx-auto my-2"><thead><tr><th className="px-1.5 py-1 font-bold">RPM</th><th className="px-1.5 py-1 font-bold">Torque (Nm)</th><th className="px-1.5 py-1 font-bold"></th></tr></thead><tbody id="dyno-points">{points.map((point, index) => <tr key={`${index}-${point.rpm}`}>
         <td className="px-1.5 py-1"><input aria-label={`RPM point ${index + 1}`} className={input} type="number" min="0" max="8000" step="100" value={point.rpm} onChange={event => updatePoint(index, 'rpm', Number(event.target.value))} /></td>
         <td className="px-1.5 py-1"><input aria-label={`Torque point ${index + 1}`} className={input} type="number" min="0" step="1" value={point.torque} onChange={event => updatePoint(index, 'torque', Number(event.target.value))} /></td>
-        <td className="px-1.5 py-1"><button type="button" className={button} onClick={() => { setPoints(points.filter((_, pointIndex) => pointIndex !== index)); setDirty(true); setDynoStatus('Unsaved changes') }}>Remove</button></td>
+        <td className="px-1.5 py-1"><button type="button" className={button} onClick={() => { setDraftPoints(points.filter((_, pointIndex) => pointIndex !== index)); setDynoStatus('Unsaved changes') }}>Remove</button></td>
       </tr>)}</tbody></table>
       <button id="dyno-add" type="button" className={button} onClick={addPoint}>Add point</button>{' '}<button id="dyno-save" type="button" className={button} onClick={() => void saveMap()}>Save map</button>
-      <p id="dyno-status">{dynoStatus}</p>
+      <p id="dyno-status">{status}</p>
       <p id="engine-state">{car.engineRunning ? 'Engine running' : 'Engine stalled · shift down or select neutral'}</p>
     </details>
   </main>
