@@ -122,6 +122,7 @@ function DynoChart({ points }: { points: DynoPoint[] }) {
 
 function App() {
   const testMode = new URLSearchParams(window.location.search).has('test')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [world, setWorld] = useState<World | null>(null)
   const [points, setPoints] = useState<DynoPoint[]>([])
   const [dirty, setDirty] = useState(false)
@@ -129,6 +130,15 @@ function App() {
   const held = useRef(new Set<string>())
   const controlQueue = useRef(Promise.resolve())
   const car = world?.car ?? emptyCar
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [menuOpen])
 
   useEffect(() => {
     let active = true
@@ -242,10 +252,18 @@ function App() {
 
   return <main>
     <header className="site-header">
-      <span className="menu-label">Menu</span>
+      <button type="button" className="menu-label" onClick={() => setMenuOpen(true)}>Menu</button>
       <h1>First drive</h1>
       <span aria-hidden="true" />
     </header>
+    {menuOpen && <div className="menu-backdrop" onMouseDown={event => {
+      if (event.target === event.currentTarget) setMenuOpen(false)
+    }}>
+      <section className="menu-popup" role="dialog" aria-modal="true" aria-label="Menu">
+        <button type="button" className="menu-close" aria-label="Close menu" onClick={() => setMenuOpen(false)}>×</button>
+        <h2>Menu</h2>
+      </section>
+    </div>}
     {world && <GameScene world={world} />}
     <section className="dashboard">
       <div className="gear-box"><span className="gear-label">GEAR</span><span id="gear" className="gear-value">{gearName(world?.gear ?? 1)}</span></div>
