@@ -20,6 +20,7 @@ func NewHandler(engine *shared.Engine) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /", s.index)
 	mux.HandleFunc("GET /api/world", s.world)
+	mux.HandleFunc("POST /api/pause", s.pause)
 	mux.HandleFunc("POST /api/control", s.control)
 	mux.HandleFunc("POST /api/shift", s.shift)
 	mux.HandleFunc("POST /api/dyno", s.dyno)
@@ -56,9 +57,16 @@ func newFrontendHandler() http.Handler {
 }
 
 func (s *Handler) world(w http.ResponseWriter, r *http.Request) {
-	s.engine.SetPaused(r.URL.Query().Has("test"))
+	if r.URL.Query().Has("test") {
+		s.engine.SetPaused(true)
+	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(s.engine.Snapshot())
+}
+
+func (s *Handler) pause(w http.ResponseWriter, _ *http.Request) {
+	s.engine.SetPaused(true)
+	w.WriteHeader(http.StatusNoContent)
 }
 
 func (s *Handler) control(w http.ResponseWriter, r *http.Request) {
