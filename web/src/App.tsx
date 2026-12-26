@@ -126,7 +126,6 @@ function DynoChart({ points }: { points: DynoPoint[] }) {
 }
 
 function App() {
-  const testMode = new URLSearchParams(window.location.search).has('test')
   const [menuOpen, setMenuOpen] = useState(false)
   const [simulationPaused, setSimulationPaused] = useState(false)
   const [world, setWorld] = useState<World | null>(null)
@@ -150,7 +149,7 @@ function App() {
     let active = true
     const refresh = async () => {
       try {
-        const response = await fetch(testMode ? '/api/world?test' : '/api/world')
+        const response = await fetch('/api/world')
         if (!response.ok) return
         const next: World = await response.json()
         if (!active) return
