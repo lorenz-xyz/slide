@@ -1,0 +1,61 @@
+name: Cypress
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  cypress:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install UI dependencies
+        run: npm ci --prefix web
+
+      - name: Build simulation server
+        run: go build -o /tmp/game-server ./cmd/game-server
+
+      - name: Run Cypress tests
+        shell: bash
+        run: |
+          /tmp/game-server > /tmp/game-server.log 2>&1 &
+          sim_pid=$!
+          npm --prefix web run dev -- --host 127.0.0.1 > /tmp/ui.log 2>&1 &
+          ui_pid=$!
+          cleanup() {
+            kill "$ui_pid" "$sim_pid" 2>/dev/null || true
+            wait "$ui_pid" "$sim_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          ready=0
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://localhost:8080/api/world >/dev/null && \
+              curl --fail --silent http://localhost:5173/ >/dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+
+          if [ "$ready" -ne 1 ]; then
+            cat /tmp/game-server.log
+            cat /tmp/ui.log
+            exit 1
+          fi
+
+          npm --prefix web run cypress:run
