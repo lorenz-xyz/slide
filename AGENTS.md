@@ -7,7 +7,8 @@ Use the GitHub CLI (`gh`) to inspect and manage pull requests. Before opening a 
 ## Working on a GitHub issue
 
 1. Read the issue with `gh issue view <number> --comments`.
-2. Update `master` from `origin` and create a new branch from it, named after the issue (for example `tailwind-css`).
-3. Implement the issue in atomic commits. Reference the issue in the commit that completes it (`Closes #<number>`).
-4. Run `go vet ./...`, `go test ./...`, and the Cypress suite (`make ui-test`) against a running game server and UI before pushing.
-5. Push the branch and open a PR to `master` with `gh pr create`. Link the issue in the PR description and summarize the change and how it was tested.
+2. Switch to `master` and pull the latest changes (`git switch master && git pull`) before creating the branch.
+3. Create a new branch from `master`, named after the issue (for example `tailwind-css`).
+4. Implement the issue in atomic commits. Reference the issue in the commit that completes it (`Closes #<number>`).
+5. Run `go vet ./...`, `go test ./...`, and the Cypress suite (`make ui-test`) against a running game server and UI before pushing.
+6. Push the branch and open a PR to `master` with `gh pr create`. Link the issue in the PR description and summarize the change and how it was tested.
