@@ -20,7 +20,11 @@ run-ui:
 	npm --prefix web run dev
 
 run:
-	$(MAKE) --jobs=2 run-sim run-ui
+	@sim_pane=$$(tmux new-window -d -P -F '#{pane_id}' -n slide) && \
+		ui_pane=$$(tmux split-window -d -h -P -F '#{pane_id}' -t "$$sim_pane") && \
+		tmux send-keys -t "$$sim_pane" '$(MAKE) run-sim' C-m && \
+		tmux send-keys -t "$$ui_pane" '$(MAKE) run-ui' C-m && \
+		tmux select-window -t "$$sim_pane"
 
 test: build-ui
 	go test ./...

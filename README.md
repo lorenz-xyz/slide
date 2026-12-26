@@ -12,8 +12,9 @@ npm --prefix web ci
 make run
 ```
 
-`make run` starts the Go simulation server and the React UI server together.
-To run them separately, use these targets in separate terminals:
+Inside an existing tmux session, `make run` creates a new window with the Go
+simulation on the left and the React UI on the right. To run them separately,
+use these targets in separate terminals:
 
 ```sh
 make run-sim
