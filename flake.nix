@@ -3,18 +3,25 @@
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { nixpkgs, ... }:
+  outputs =
+    { nixpkgs, ... }:
     let
-      systems = [ "x86_64-linux" "aarch64-linux" ];
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+      ];
       forAllSystems = nixpkgs.lib.genAttrs systems;
-    in {
-      devShells = forAllSystems (system:
+    in
+    {
+      devShells = forAllSystems (
+        system:
         let
           pkgs = import nixpkgs {
             inherit system;
             config.permittedInsecurePackages = [ "cypress-16.2.1" ];
           };
-        in {
+        in
+        {
           default = pkgs.mkShell {
             packages = with pkgs; [
               go
@@ -25,10 +32,8 @@
               cypress
               git
             ];
-            CHROME_BIN = "${pkgs.chromium}/bin/chromium";
-            CYPRESS_INSTALL_BINARY = "0";
-            CYPRESS_RUN_BINARY = "${pkgs.cypress}/bin/Cypress";
           };
-        });
+        }
+      );
     };
 }
