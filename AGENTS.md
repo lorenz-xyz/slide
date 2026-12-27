@@ -8,6 +8,8 @@ Use the GitHub CLI (`gh`) to inspect and manage pull requests. Before opening a 
 
 New branches must be named `feature/<github-username>/<issue-nr>_<issue-name>`, for example `feature/lorenz-xyz/2_ban-use-effect`. Use the GitHub username of the person working on the issue (`gh api user --jq .login`) and a short kebab-case version of the issue title. The `feature-branch` ruleset on GitHub rejects creating any other branch, except `master` and `pr-screenshots`, so every branch needs an issue.
 
+Only create a branch when it is linked to a GitHub issue, and create one branch per issue. Do not create a branch for work without an issue or a second branch for the same issue. If there is a strong argument for an additional branch, bring it up in the conversation and wait for approval instead of creating it.
+
 ## Working on a GitHub issue
 
 1. Read the issue with `gh issue view <number> --comments`.
