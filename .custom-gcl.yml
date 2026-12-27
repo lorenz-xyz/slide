@@ -1,0 +1,7 @@
+version: v2.16.0
+name: golangci-lint
+destination: ./bin
+plugins:
+  - module: gittea.dev/lorenz-xyz/slide/lint/nocomments
+    import: gittea.dev/lorenz-xyz/slide/lint/nocomments
+    path: ./lint/nocomments

@@ -9,8 +9,13 @@ linters:
     - staticcheck
     - unused
     - depguard
+    - nocomments
 
   settings:
+    custom:
+      nocomments:
+        type: module
+        description: Reports every comment in Go source files.
     depguard:
       rules:
         server:

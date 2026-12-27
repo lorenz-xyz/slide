@@ -97,9 +97,12 @@ make lint
 ```
 
 The `.golangci.yml` config enables `errcheck`, `govet`, `ineffassign`,
-`staticcheck`, and `unused`. The lint target also runs Go's built-in `go vet`
-and a Go AST check that rejects comments in `.go` files, since golangci-lint
-does not include a rule for banning all comments. `depguard` enforces that
+`staticcheck`, `unused`, and `nocomments`. golangci-lint has no built-in rule
+for banning all comments, so `nocomments` is a
+[module plugin](https://golangci-lint.run/docs/plugins/module-plugins/) in
+`lint/nocomments` that reports every comment in `.go` files. `make lint` builds
+a custom golangci-lint with the plugin into `bin/golangci-lint` from
+`.custom-gcl.yml` and runs it after Go's built-in `go vet`. `depguard` enforces that
 `server` cannot import `render`, `render` cannot import `server`, and `shared`
 cannot import either package. Both `server` and `render` can depend on `shared`.
 
