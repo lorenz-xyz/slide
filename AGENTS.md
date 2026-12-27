@@ -10,6 +10,8 @@ New branches must be named `feature/<github-username>/<issue-nr>_<issue-name>`, 
 
 Only create a branch when it is linked to a GitHub issue, and create one branch per issue. Do not create a branch for work without an issue or a second branch for the same issue. If there is a strong argument for an additional branch, bring it up in the conversation and wait for approval instead of creating it.
 
+Small side changes that don't need their own issue, such as tweaks to `AGENTS.md`, can be committed on the branch that is currently checked out, as a separate atomic commit. The one-branch-per-issue rule is there to prevent unnecessary branches, not to block small fixes.
+
 ## Working on a GitHub issue
 
 Start every new issue in a fresh context. Before starting work on a new issue, ask the user to clear the conversation (for example with `/clear` in Claude Code) and wait until they have.
