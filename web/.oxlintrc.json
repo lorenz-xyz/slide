@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "typescript"],
+  "jsPlugins": ["./lint/no-effect-hooks.js"],
+  "ignorePatterns": ["dist"],
+  "rules": {
+    "slide/no-effect-hooks": "error"
+  }
+}

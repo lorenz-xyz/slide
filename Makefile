@@ -1,11 +1,14 @@
-.PHONY: lint vet test ui-test web-install build-ui run run-sim run-ui
+.PHONY: lint lint-web vet test ui-test web-install build-ui run run-sim run-ui
 
-lint: vet
+lint: vet lint-web
 	go run ./cmd/commentcheck .
 	golangci-lint run ./...
 
 vet:
 	go vet ./...
+
+lint-web:
+	npm --prefix web run lint
 
 web-install:
 	npm --prefix web ci
