@@ -12,6 +12,8 @@ Only create a branch when it is linked to a GitHub issue, and create one branch 
 
 ## Working on a GitHub issue
 
+Start every new issue in a fresh context. Before starting work on a new issue, ask the user to clear the conversation (for example with `/clear` in Claude Code) and wait until they have.
+
 1. Read the issue with `gh issue view <number> --comments`.
 2. Switch to `master` and pull the latest changes (`git switch master && git pull`) before creating the branch.
 3. Create a new branch from `master` named as described in "Branch names" (for example `feature/lorenz-xyz/5_tailwind-css`).
