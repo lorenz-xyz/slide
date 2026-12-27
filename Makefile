@@ -1,8 +1,12 @@
 .PHONY: lint lint-web vet test ui-test web-install build-ui run run-sim run-ui
 
-lint: vet lint-web
-	go run ./cmd/commentcheck .
-	golangci-lint run ./...
+GOLANGCI_LINT := bin/golangci-lint
+
+lint: vet lint-web $(GOLANGCI_LINT)
+	$(GOLANGCI_LINT) run ./...
+
+$(GOLANGCI_LINT): .custom-gcl.yml $(wildcard lint/nocomments/go.* lint/nocomments/*.go)
+	golangci-lint custom
 
 vet:
 	go vet ./...
@@ -31,6 +35,7 @@ run:
 
 test: build-ui
 	go test ./...
+	go -C lint/nocomments test ./...
 
 ui-test:
 	npm --prefix web run cypress:run
